@@ -1,7 +1,7 @@
 {
-  "name": "나의 200권 책장",
-  "short_name": "200권 책장",
-  "description": "읽을 책을 꽂고, 다 읽으면 색칠하는 200권 디지털 책장",
+  "name": "나의 책장",
+  "short_name": "나의 책장",
+  "description": "읽을 책을 꽂고, 다 읽으면 색칠하는 디지털 독서 책장",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>나의 200권 책장</title>
-<meta name="description" content="읽을 책을 꽂고, 다 읽으면 색칠하는 200권 디지털 책장">
+<title>나의 책장</title>
+<meta name="description" content="읽을 책을 꽂고, 다 읽으면 색칠하는 디지털 독서 책장">
 <meta name="theme-color" content="#EFE8DD">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="200권 책장">
+<meta name="apple-mobile-web-app-title" content="나의 책장">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,23 +88,34 @@
   .nav-btns button:disabled{opacity:.3;cursor:default}
 
   .book{position:relative;flex:1 1 0;min-width:0;background:#fff;border:2px solid var(--ink);border-bottom-width:2px;border-radius:3px 3px 1px 1px;margin-left:-2px;
-        display:flex;align-items:flex-start;justify-content:center;padding:7px 0 4px;cursor:pointer;transition:transform .15s, background-color .3s}
+        display:flex;flex-direction:column;padding:6px 1px 4px;cursor:pointer;transition:transform .15s, background-color .3s}
   .book:first-child{margin-left:0}
   .book:hover{transform:translateY(-3px)}
   .book:active{transform:translateY(-1px)}
-  .book .t{writing-mode:vertical-rl;text-orientation:upright;font-family:var(--hand);font-weight:700;font-size:13px;line-height:1;letter-spacing:-1px;
-           max-height:100%;overflow:hidden;white-space:nowrap;color:var(--ink);-webkit-mask-image:linear-gradient(to bottom,#000 88%,transparent);mask-image:linear-gradient(to bottom,#000 88%,transparent)}
+  .book .t,.spine-prev .t{flex:1 1 auto;align-self:stretch;min-width:0;min-height:0;display:flex;justify-content:center;align-items:flex-start;overflow:hidden;color:var(--ink)}
+  .tt{display:inline-block;writing-mode:vertical-rl;text-orientation:upright;font-family:var(--hand);font-weight:700;font-size:13px;line-height:1.08;letter-spacing:-.5px;
+      white-space:normal;word-break:keep-all;overflow-wrap:anywhere;color:inherit}
   .t .gap{display:inline-block;inline-size:.35em;block-size:1px}
-  .book.empty .t{font-family:var(--sans);font-weight:300;color:#DDD5C8;font-size:12px;letter-spacing:0;align-self:center;writing-mode:horizontal-tb}
+  .book.empty .t{font-family:var(--sans);font-weight:300;color:#DDD5C8;font-size:12px;align-items:center}
   .book.reading::after{content:"";position:absolute;right:3px;top:-2px;width:5px;height:16px;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
   .book.running{animation:glow 1.6s ease-in-out infinite}
   @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(232,86,75,.0)}50%{box-shadow:0 0 0 4px rgba(232,86,75,.35)}}
   .book.done .t{color:var(--spine-text,#fff)}
 
+  .mini-add{border:2px dashed #CDB08A;border-radius:4px;background:transparent;color:#A0784A;font-size:12px;font-weight:700;min-height:44px}
+  .mini-add:hover{background:#F6EBDD}
+  .case-add{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:14px;height:52px;border:2px dashed #CDB08A;border-radius:14px;background:#F7F0E6;color:#8A6436;font-weight:700;font-size:15px}
+  .case-add span{font-size:20px;font-weight:400}
+  .case-add small{font-weight:400;color:#A88E6C}
+  .case-add:hover{background:#F2E7D7}
+  .case-add:disabled{opacity:.4;cursor:default}
+  .case-del{display:block;margin:10px auto 0;border:0;background:transparent;color:var(--muted);font-size:13px;text-decoration:underline}
+  .case-del[hidden]{display:none}
+
   /* ---------- running banner ---------- */
   .banner{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,140%);width:calc(100% - 32px);max-width:528px;background:var(--ink);color:#fff;border-radius:18px;
-          padding:12px 12px 12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px #0004;transition:transform .3s;z-index:20}
-  .banner.show{transform:translate(-50%,0)}
+          padding:12px 12px 12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px #0004;transition:transform .3s,visibility .3s;z-index:20;visibility:hidden}
+  .banner.show{transform:translate(-50%,0);visibility:visible}
   .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;animation:blink 1.2s infinite}
   @keyframes blink{50%{opacity:.25}}
   .banner .info{flex:1;min-width:0;cursor:pointer}
@@ -122,11 +133,10 @@
   .icon-btn.danger{color:#C0392B;font-size:13px}
   .loc{font-size:12px;color:var(--muted)}
   .hero{display:flex;gap:16px;align-items:flex-end;margin:6px 0 18px}
-  .spine-prev{flex:none;width:46px;height:132px;border:2.5px solid var(--ink);border-radius:4px 4px 2px 2px;background:#fff;display:flex;justify-content:center;padding-top:10px;position:relative;transition:background-color .3s}
-  .spine-prev .t{writing-mode:vertical-rl;text-orientation:upright;font-family:var(--hand);font-weight:700;font-size:17px;letter-spacing:-1px;overflow:hidden;white-space:nowrap;max-height:112px}
+  .spine-prev{flex:none;width:46px;height:132px;border:2.5px solid var(--ink);border-radius:4px 4px 2px 2px;background:#fff;display:flex;flex-direction:column;padding:10px 3px 6px;position:relative;transition:background-color .3s}
   .spine-prev.reading::after{content:"";position:absolute;right:5px;top:-3px;width:7px;height:22px;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
   .hero-text{flex:1;min-width:0}
-  .title-in{width:100%;border:0;background:transparent;font-family:var(--hand);font-weight:700;font-size:30px;line-height:1.1;padding:2px 0;border-bottom:2px dashed transparent;outline:none}
+  .title-in{display:block;width:100%;border:0;background:transparent;font-family:var(--hand);font-weight:700;font-size:30px;line-height:1.15;padding:2px 0;resize:none;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;border-bottom:2px dashed transparent;outline:none}
   .title-in:focus{border-bottom-color:var(--line)}
   .author-in{width:100%;border:0;background:transparent;font-size:15px;color:var(--muted);padding:4px 0;outline:none;border-bottom:1px dashed transparent}
   .author-in:focus{border-bottom-color:var(--line)}
@@ -164,6 +174,19 @@
   .period{margin-top:10px;font-size:13px;color:var(--muted)}
   .period.warn{color:#C0392B}
   .today-btn{border:0;background:transparent;color:var(--wood-deep);font-size:12px;padding:4px 0;font-weight:600}
+
+  /* rating & comment */
+  .rate-label{font-weight:600;color:#D08A12}
+  .stars{display:flex;gap:6px;margin:2px 0 14px}
+  .stars button{width:40px;height:40px;border:0;padding:0;background:transparent;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.3l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z'/%3E%3C/svg%3E") center/contain no-repeat;
+            mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.3l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z'/%3E%3C/svg%3E") center/contain no-repeat;
+    background-color:#E6DED1;transition:background-color .15s, transform .15s}
+  .stars button.on{background-color:#F5B82E}
+  .stars button:active{transform:scale(.88)}
+  .comment{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#FDFBF8;font:inherit;font-size:15px;line-height:1.6;resize:none;min-height:84px;overflow:hidden;display:block}
+  .comment:focus{outline:none;border-color:var(--wood-dark)}
+  .cmt-foot{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px;min-height:16px}
 
   /* photos */
   .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -216,8 +239,9 @@
   .loading .spin{width:28px;height:28px;border:3px solid var(--wood);border-top-color:transparent;border-radius:50%;animation:rot .8s linear infinite}
   @keyframes rot{to{transform:rotate(360deg)}}
 
-  @media (min-width:600px){ .shelf{height:120px} .book .t{font-size:15px} }
-  @media (max-width:360px){ .shelf{height:92px} .book .t{font-size:11px} }
+  .spine-prev .tt{font-size:17px}
+  @media (min-width:600px){ .shelf{height:120px} .book .tt{font-size:15px} }
+  @media (max-width:360px){ .shelf{height:92px} .book .tt{font-size:11px} }
 </style>
 </head>
 <body>
@@ -226,13 +250,13 @@
 
 <div class="app">
   <div class="top">
-    <h1>나의 200권 책장</h1>
+    <h1>나의 <span id="capTitle">100</span>권 책장</h1>
     <div class="top-r"><span class="mode" id="modeBadge" hidden></span><button class="menu-btn" id="menuBtn" aria-label="메뉴"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor"><circle cx="4" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="16" cy="10" r="1.8"/></svg></button></div>
   </div>
 
   <section class="stats">
     <div class="stats-row">
-      <div class="big-count"><span id="doneCount">0</span><small> / 200권 완독</small></div>
+      <div class="big-count"><span id="doneCount">0</span><small> / <span id="capCount">100</span>권 완독</small></div>
       <div class="total-time">총 순독서 시간<b id="totalTime">0시간 0분</b></div>
     </div>
     <div class="bar"><i id="bar"></i></div>
@@ -252,6 +276,8 @@
     <div><b id="caseName">책장 1</b> &nbsp;<span id="caseInfo"></span></div>
     <div class="nav-btns"><button id="prevCase" aria-label="이전 책장">‹</button><button id="nextCase" aria-label="다음 책장">›</button></div>
   </div>
+  <button class="case-add" id="addCase"><span>+</span> 책장 추가하기 <small>(50칸)</small></button>
+  <button class="case-del" id="delCase" hidden>비어 있는 마지막 책장 빼기</button>
 </div>
 
 <!-- running banner -->
@@ -276,7 +302,7 @@
     <div class="hero">
       <div class="spine-prev" id="dSpine"><span class="t" id="dSpineT"></span></div>
       <div class="hero-text">
-        <input class="title-in" id="dTitle" placeholder="책 제목" maxlength="80">
+        <textarea class="title-in" id="dTitle" rows="1" placeholder="책 제목" maxlength="80"></textarea>
         <input class="author-in" id="dAuthor" placeholder="저자 (선택)" maxlength="60">
         <span class="pill" id="dPill">읽을 책</span>
       </div>
@@ -301,6 +327,15 @@
         <label>다 읽은 날<input type="date" id="dEnd"></label>
       </div>
       <div class="period" id="dPeriod"></div>
+    </section>
+
+    <section class="card">
+      <h3>별점 &amp; 코멘트 <span id="rateLabel" class="rate-label"></span></h3>
+      <div class="stars" id="stars">
+        <button data-v="1" aria-label="1점"></button><button data-v="2" aria-label="2점"></button><button data-v="3" aria-label="3점"></button><button data-v="4" aria-label="4점"></button><button data-v="5" aria-label="5점"></button>
+      </div>
+      <textarea class="comment" id="dComment" rows="3" maxlength="1000" placeholder="이 책은 어땠나요? 기억하고 싶은 문장이나 생각을 남겨보세요"></textarea>
+      <div class="cmt-foot"><span id="cmtSaved"></span><span id="cmtCount">0 / 1000</span></div>
     </section>
 
     <section class="card">
@@ -366,11 +401,12 @@
 <script>
 (() => {
 'use strict';
-const CASES = 4, SHELVES = 5, PER = 10, TOTAL = CASES * SHELVES * PER;
+const SHELVES = 5, PER = 10, PER_CASE = SHELVES * PER, DEFAULT_CASES = 2, MAX_CASES = 40, MAX_SLOTS = MAX_CASES * PER_CASE;
+const RATE_LABELS = ['', '별로였어요', '그저 그랬어요', '괜찮았어요', '좋았어요', '최고예요'];
 const PALETTE = ['#E8564B','#F08A3C','#F2C230','#8CC26B','#3BA88F','#4A9AD8','#4D63C7','#8E62C9','#E07BAE','#9A6A45','#6E7F8F','#2F3B4C'];
 const $ = id => document.getElementById(id);
 
-const state = { books: {}, running: null, openSlot: null, caseIdx: 0, showAllSessions: false };
+const state = { books: {}, running: null, caseCount: DEFAULT_CASES, openSlot: null, caseIdx: 0, showAllSessions: false };
 
 /* ---------------- utils ---------------- */
 const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -390,7 +426,30 @@ function fmtDay(ts){ const d = new Date(ts); return `${d.getMonth()+1}.${d.getDa
 function fmtHM(ts){ const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 function locLabel(slot){ const c = Math.floor(slot/50), sh = Math.floor(slot%50/10), p = slot%10; return `책장 ${c+1} · ${sh+1}번째 칸 · ${p+1}번째`; }
 function textOn(hex){ const n = parseInt(hex.slice(1),16); const r=n>>16, g=n>>8&255, b=n&255; return (r*299+g*587+b*114)/1000 > 165 ? '#1E1E1E' : '#FFFFFF'; }
-const spineHTML = t => t.trim().split(/\s+/).map(esc).join('<i class="gap"></i>');
+const spineHTML = t => '<span class="tt">' + t.trim().split(/\s+/).map(esc).join('<i class="gap"></i><wbr>') + '</span>';
+// 책등 크기에 맞춰 제목 글자 크기를 줄이고, 필요하면 여러 줄(세로 열)로 나눠 전부 보이게 한다
+let fontsReady = false;
+function fitTitle(box){
+  const inner = box.firstElementChild; if (!inner) return;
+  const H = box.clientHeight, W = box.clientWidth;
+  if (!H || !W) return;
+  const key = inner.textContent + '|' + H + '|' + W + '|' + fontsReady;
+  if (box._fit === key) return;
+  box._fit = key;
+  inner.style.maxHeight = H + 'px';
+  inner.style.fontSize = '';
+  const base = parseFloat(getComputedStyle(inner).fontSize) || 13; // CSS 기본 크기. 넘칠 때만 줄인다
+  const fits = f => { inner.style.fontSize = f + 'px'; return inner.offsetWidth <= W + 0.5 && inner.scrollHeight <= H + 0.5; };
+  let lo = 5, hi = base;
+  if (fits(hi)) { inner.style.fontSize = ''; return; }
+  for (let k = 0; k < 7; k++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+  fits(Math.floor(lo * 4) / 4);
+}
+function fitAllTitles(){
+  const total = state.caseCount * PER_CASE;
+  for (let slot = 0; slot < total; slot++) if (getBook(slot)) fitTitle(spineEls[slot].firstChild);
+  if (state.openSlot != null) fitTitle($('dSpineT'));
+}
 function dayDiff(a, b){ return Math.round((new Date(b+'T00:00') - new Date(a+'T00:00')) / 86400000); }
 
 let toastT;
@@ -418,8 +477,9 @@ const Store = {
         r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('kv'); d.createObjectStore('photos'); };
         r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
       });
-      const [books, running] = await Promise.all([this.kvGet('books'), this.kvGet('running')]);
+      const [books, running, meta] = await Promise.all([this.kvGet('books'), this.kvGet('running'), this.kvGet('meta')]);
       state.books = books || {}; state.running = running || null;
+      state.caseCount = Math.max(meta && Number.isInteger(meta.caseCount) ? meta.caseCount : DEFAULT_CASES, casesNeeded());
       try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
     } catch (e) { this.idb = null; this.mode = 'memory'; }
     this.onChange();
@@ -433,7 +493,7 @@ const Store = {
   kvGet(k){ return this.tx('kv', 'readonly', s => s.get(k)); },
   persist(){
     if (!this.idb) return;
-    this.tx('kv', 'readwrite', s => { s.put(state.books, 'books'); return s.put(state.running, 'running'); })
+    this.tx('kv', 'readwrite', s => { s.put(state.books, 'books'); s.put({ caseCount: state.caseCount }, 'meta'); return s.put(state.running, 'running'); })
       .catch(() => toast('저장하지 못했어요. 저장 공간을 확인해 주세요'));
   },
   saveBook(){ this.persist(); },
@@ -465,20 +525,22 @@ const Store = {
     for (const b of Object.values(state.books)) for (const p of (b.photos || [])) {
       const blob = await this.photoBlob(p.id); if (blob) photos[p.id] = await toDataUrl(blob);
     }
-    return { app: 'bookshelf200', version: 1, exportedAt: new Date().toISOString(), books: state.books, running: state.running, photos };
+    return { app: 'bookshelf200', version: 2, exportedAt: new Date().toISOString(), caseCount: state.caseCount, books: state.books, running: state.running, photos };
   },
   async importBackup(data){
     if (!data || data.app !== 'bookshelf200' || typeof data.books !== 'object') throw new Error('invalid');
     const books = {};
     for (const [k, b] of Object.entries(data.books)) {
       const slot = +k;
-      if (!b || !Number.isInteger(slot) || slot < 0 || slot >= TOTAL || typeof b.title !== 'string') continue;
+      if (!b || !Number.isInteger(slot) || slot < 0 || slot >= MAX_SLOTS || typeof b.title !== 'string') continue;
       books[slot] = {
         slot, title: b.title.slice(0, 80), author: String(b.author || '').slice(0, 60), done: !!b.done,
         color: PALETTE.includes(b.color) ? b.color : '', startDate: /^\d{4}-\d{2}-\d{2}$/.test(b.startDate) ? b.startDate : '',
         endDate: /^\d{4}-\d{2}-\d{2}$/.test(b.endDate) ? b.endDate : '',
         sessions: Array.isArray(b.sessions) ? b.sessions.filter(x => x && Number.isFinite(x.s) && Number.isFinite(x.e) && x.e >= x.s).map(x => ({ s: x.s, e: x.e })) : [],
         photos: Array.isArray(b.photos) ? b.photos.filter(p => p && typeof p.id === 'string' && data.photos && typeof data.photos[p.id] === 'string').map(p => ({ id: p.id })) : [],
+        rating: Number.isInteger(b.rating) && b.rating >= 0 && b.rating <= 5 ? b.rating : 0,
+        comment: typeof b.comment === 'string' ? b.comment.slice(0, 1000) : '',
         createdAt: Number.isFinite(b.createdAt) ? b.createdAt : Date.now()
       };
     }
@@ -492,7 +554,9 @@ const Store = {
     if (this.idb) {
       await this.tx('photos', 'readwrite', s => { s.clear(); let last; for (const [id, bl] of Object.entries(blobs)) last = s.put(bl, id); return last; });
     } else { for (const [id, bl] of Object.entries(blobs)) this.urlCache[id] = URL.createObjectURL(bl); }
-    state.books = books; state.running = running; this.persist();
+    state.books = books; state.running = running;
+    const cc = Number.isInteger(data.caseCount) ? Math.min(MAX_CASES, Math.max(1, data.caseCount)) : DEFAULT_CASES;
+    state.caseCount = Math.max(cc, casesNeeded()); this.persist();
     return Object.keys(books).length;
   }
 };
@@ -521,7 +585,7 @@ function updateBook(slot, patch){
   return Store.saveBook(b);
 }
 function addBook(slot, title, author){
-  const b = { slot, title, author, done: false, color: '', startDate: '', endDate: '', sessions: [], photos: [], createdAt: Date.now() };
+  const b = { slot, title, author, done: false, color: '', startDate: '', endDate: '', sessions: [], photos: [], rating: 0, comment: '', createdAt: Date.now() };
   state.books[slot] = b; renderAll(); Store.saveBook(b);
 }
 function startTimer(slot){
@@ -567,86 +631,131 @@ async function removeBook(slot){
 
 /* ---------------- shelf rendering ---------------- */
 const spineEls = [];
+function casesNeeded(){
+  let n = 1; for (const k of Object.keys(state.books)) n = Math.max(n, Math.floor(+k / PER_CASE) + 1);
+  return n;
+}
+function addCaseDOM(c){
+  const wrap = document.createElement('div'); wrap.className = 'case-wrap'; wrap.dataset.c = c;
+  const cs = document.createElement('div'); cs.className = 'case';
+  for (let s = 0; s < SHELVES; s++) {
+    const sh = document.createElement('div'); sh.className = 'shelf';
+    for (let p = 0; p < PER; p++) {
+      const slot = c*PER_CASE + s*PER + p;
+      const el = document.createElement('div'); el.className = 'book empty'; el.dataset.slot = slot;
+      el.style.height = (74 + rnd(slot, 1) * 24).toFixed(1) + '%';
+      el.style.flexGrow = (0.8 + rnd(slot, 2) * 0.45).toFixed(2);
+      el.innerHTML = '<span class="t"></span>';
+      el.setAttribute('role', 'button');
+      sh.appendChild(el); spineEls[slot] = el;
+    }
+    cs.appendChild(sh);
+  }
+  const pl = document.createElement('div'); pl.className = 'plinth'; cs.appendChild(pl);
+  wrap.appendChild(cs);
+  const fl = document.createElement('div'); fl.className = 'floor'; wrap.appendChild(fl);
+  $('scroller').appendChild(wrap);
+
+  const m = document.createElement('div'); m.className = 'mini-case'; m.dataset.c = c;
+  for (let i = 0; i < PER_CASE; i++) m.appendChild(document.createElement('i'));
+  m.onclick = () => goCase(c);
+  $('mini').insertBefore(m, $('miniAdd'));
+}
+// 화면의 책장 개수를 state.caseCount에 맞춘다
+function syncCases(){
+  const sc = $('scroller');
+  while (sc.children.length < state.caseCount) addCaseDOM(sc.children.length);
+  while (sc.children.length > state.caseCount) {
+    const c = sc.children.length - 1;
+    sc.lastElementChild.remove();
+    const m = $('mini').querySelector(`.mini-case[data-c="${c}"]`); if (m) m.remove();
+    spineEls.length = c * PER_CASE;
+  }
+  if (state.caseIdx > state.caseCount - 1) state.caseIdx = state.caseCount - 1;
+}
 function buildShelf(){
   const sc = $('scroller'), mini = $('mini');
-  for (let c = 0; c < CASES; c++) {
-    const wrap = document.createElement('div'); wrap.className = 'case-wrap';
-    const cs = document.createElement('div'); cs.className = 'case';
-    for (let s = 0; s < SHELVES; s++) {
-      const sh = document.createElement('div'); sh.className = 'shelf';
-      for (let p = 0; p < PER; p++) {
-        const slot = c*50 + s*10 + p;
-        const el = document.createElement('div'); el.className = 'book empty'; el.dataset.slot = slot;
-        el.style.height = (74 + rnd(slot, 1) * 24).toFixed(1) + '%';
-        el.style.flexGrow = (0.8 + rnd(slot, 2) * 0.45).toFixed(2);
-        el.innerHTML = '<span class="t"></span>';
-        el.setAttribute('role', 'button');
-        sh.appendChild(el); spineEls[slot] = el;
-      }
-      cs.appendChild(sh);
-    }
-    const pl = document.createElement('div'); pl.className = 'plinth'; cs.appendChild(pl);
-    wrap.appendChild(cs);
-    const fl = document.createElement('div'); fl.className = 'floor'; wrap.appendChild(fl);
-    sc.appendChild(wrap);
-
-    const m = document.createElement('div'); m.className = 'mini-case'; m.dataset.c = c;
-    for (let i = 0; i < 50; i++) m.appendChild(document.createElement('i'));
-    m.onclick = () => goCase(c);
-    mini.appendChild(m);
-  }
+  const add = document.createElement('button'); add.className = 'mini-add'; add.id = 'miniAdd'; add.textContent = '+ 책장';
+  add.onclick = addCase; mini.appendChild(add);
+  syncCases();
   sc.addEventListener('click', e => {
     const el = e.target.closest('.book'); if (!el) return;
     const slot = +el.dataset.slot;
     if (getBook(slot)) openDetail(slot); else openAdd(slot);
   });
   let st; sc.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => {
-    const i = Math.round(sc.scrollLeft / sc.clientWidth); if (i !== state.caseIdx) { state.caseIdx = i; renderCaseMeta(); }
+    const i = Math.min(state.caseCount - 1, Math.round(sc.scrollLeft / sc.clientWidth));
+    if (i !== state.caseIdx) { state.caseIdx = i; renderCaseMeta(); }
   }, 60); }, { passive: true });
   $('prevCase').onclick = () => goCase(state.caseIdx - 1);
   $('nextCase').onclick = () => goCase(state.caseIdx + 1);
+  $('addCase').onclick = addCase;
+  $('delCase').onclick = removeLastCase;
 }
-function goCase(i){
-  i = Math.max(0, Math.min(CASES - 1, i)); state.caseIdx = i;
-  const sc = $('scroller'); sc.scrollTo({ left: i * sc.clientWidth, behavior: 'smooth' }); renderCaseMeta();
+function goCase(i, smooth = true){
+  i = Math.max(0, Math.min(state.caseCount - 1, i)); state.caseIdx = i;
+  const sc = $('scroller'); sc.scrollTo({ left: i * sc.clientWidth, behavior: smooth ? 'smooth' : 'auto' }); renderCaseMeta();
+}
+function addCase(){
+  if (state.caseCount >= MAX_CASES) { toast(`책장은 ${MAX_CASES}개(${MAX_SLOTS}칸)까지 만들 수 있어요`); return; }
+  state.caseCount++; Store.persist(); renderAll();
+  requestAnimationFrame(() => goCase(state.caseCount - 1));
+  toast(`책장 ${state.caseCount}을 추가했어요 · 이제 ${state.caseCount * PER_CASE}칸`);
+}
+function caseIsEmpty(c){ for (let i = c*PER_CASE; i < (c+1)*PER_CASE; i++) if (getBook(i)) return false; return true; }
+async function removeLastCase(){
+  const c = state.caseCount - 1;
+  if (c < 1 || !caseIsEmpty(c)) return;
+  if (!await confirmBox(`책장 ${c+1}을 뺄까요?`, `비어 있는 책장이라 지워지는 기록은 없어요. 남는 칸은 ${c * PER_CASE}칸이에요.`, '빼기')) return;
+  if (state.caseCount - 1 !== c || !caseIsEmpty(c)) return;
+  state.caseCount--; Store.persist(); renderAll(); goCase(c - 1, false);
+  toast(`책장 ${c+1}을 뺐어요`);
 }
 
 function renderShelf(){
-  for (let slot = 0; slot < TOTAL; slot++) {
+  const total = state.caseCount * PER_CASE;
+  for (let slot = 0; slot < total; slot++) {
     const el = spineEls[slot], b = getBook(slot), st = statusOf(b);
     el.className = 'book ' + st + (isRunning(slot) ? ' running' : '');
     const t = el.firstChild;
-    if (!b) { t.textContent = '+'; el.style.backgroundColor = ''; el.style.removeProperty('--spine-text'); el.title = '빈 칸 · 책 꽂기'; }
+    if (!b) { t._fit = null; t.textContent = '+'; el.style.backgroundColor = ''; el.style.removeProperty('--spine-text'); el.title = '빈 칸 · 책 꽂기'; }
     else {
       t.innerHTML = spineHTML(b.title);
-      el.title = b.title + (b.author ? ' · ' + b.author : '');
+      el.title = b.title + (b.author ? ' · ' + b.author : '') + (b.rating ? ' · ★' + b.rating : '');
       if (st === 'done' && b.color) { el.style.backgroundColor = b.color; el.style.setProperty('--spine-text', textOn(b.color)); }
       else { el.style.backgroundColor = ''; el.style.removeProperty('--spine-text'); }
     }
   }
-  document.querySelectorAll('.mini-case').forEach((m, c) => {
+  document.querySelectorAll('.mini-case').forEach(m => {
+    const c = +m.dataset.c;
     [...m.children].forEach((cell, i) => {
-      const b = getBook(c*50 + i), st = statusOf(b);
+      const b = getBook(c*PER_CASE + i), st = statusOf(b);
       cell.className = st === 'empty' ? '' : st === 'reading' ? 'has reading' : 'has';
       cell.style.background = st === 'done' ? (b.color || '#4A9AD8') : '';
     });
   });
+  $('miniAdd').hidden = state.caseCount >= MAX_CASES;
+  for (let slot = 0; slot < total; slot++) if (getBook(slot)) fitTitle(spineEls[slot].firstChild);
 }
 function renderCaseMeta(){
-  const c = state.caseIdx;
+  const c = state.caseIdx, last = state.caseCount - 1;
   let done = 0, has = 0;
-  for (let i = c*50; i < c*50 + 50; i++) { const b = getBook(i); if (b) { has++; if (b.done) done++; } }
+  for (let i = c*PER_CASE; i < (c+1)*PER_CASE; i++) { const b = getBook(i); if (b) { has++; if (b.done) done++; } }
   $('caseName').textContent = `책장 ${c+1}`;
-  $('caseInfo').textContent = `${has}권 꽂음 · ${done}권 완독`;
-  $('prevCase').disabled = c === 0; $('nextCase').disabled = c === CASES - 1;
-  document.querySelectorAll('.mini-case').forEach((m, i) => m.classList.toggle('on', i === c));
+  $('caseInfo').textContent = `${c+1} / ${state.caseCount} · ${has}권 꽂음 · ${done}권 완독`;
+  $('prevCase').disabled = c === 0; $('nextCase').disabled = c === last;
+  $('addCase').disabled = state.caseCount >= MAX_CASES;
+  $('delCase').hidden = !(c === last && last >= 1 && has === 0);
+  document.querySelectorAll('.mini-case').forEach(m => m.classList.toggle('on', +m.dataset.c === c));
 }
 function renderStats(){
-  const all = Object.values(state.books);
+  const all = Object.values(state.books), cap = state.caseCount * PER_CASE;
   const done = all.filter(b => b.done).length, reading = all.filter(b => statusOf(b) === 'reading').length;
   $('doneCount').textContent = done;
+  $('capTitle').textContent = cap; $('capCount').textContent = cap;
+  document.title = `나의 ${cap}권 책장`;
   $('cDone').textContent = done; $('cReading').textContent = reading; $('cPlanned').textContent = all.length - done - reading;
-  $('bar').style.width = (done / TOTAL * 100) + '%';
+  $('bar').style.width = Math.min(100, done / cap * 100) + '%';
   $('hint').hidden = all.length > 0;
 }
 function renderBanner(){
@@ -668,6 +777,7 @@ function route(){
 }
 function showDetail(slot){
   const changed = state.openSlot !== slot;
+  if (changed) { flushComment(); $('cmtSaved').textContent = ''; }
   state.openSlot = slot; if (changed) state.showAllSessions = false;
   const d = $('detail'); d.classList.add('open'); d.setAttribute('aria-hidden', 'false');
   if (changed) d.scrollTop = 0;
@@ -676,12 +786,22 @@ function showDetail(slot){
 }
 function hideDetail(){
   if (state.openSlot == null) return;
+  flushComment(); $('cmtSaved').textContent = '';
   state.openSlot = null;
   const d = $('detail'); d.classList.remove('open'); d.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = ''; renderBanner();
 }
 
-let photoKey = '';
+let photoKey = '', commentTimer = null, commentSlot = null;
+function fitTitleInput(){ const el = $('dTitle'); el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+function fitComment(){ const el = $('dComment'); el.style.height = 'auto'; el.style.height = Math.max(84, el.scrollHeight + 3) + 'px'; }
+function flushComment(){
+  if (!commentTimer) return;
+  clearTimeout(commentTimer); commentTimer = null;
+  const slot = commentSlot, b = getBook(slot); if (!b) return;
+  const v = $('dComment').value.slice(0, 1000);
+  if (v !== (b.comment || '')) { updateBook(slot, { comment: v }); $('cmtSaved').textContent = '저장했어요'; }
+}
 function renderDetail(force){
   const slot = state.openSlot; if (slot == null) return;
   const b = getBook(slot);
@@ -690,11 +810,18 @@ function renderDetail(force){
   $('dLoc').textContent = locLabel(slot);
   const setVal = (id, v) => { const el = $(id); if (document.activeElement !== el && el.value !== (v || '')) el.value = v || ''; };
   setVal('dTitle', b.title); setVal('dAuthor', b.author); setVal('dStart', b.startDate); setVal('dEnd', b.endDate);
+  if (!(commentTimer && commentSlot === slot)) setVal('dComment', b.comment);
+  fitTitleInput(); fitComment(); $('cmtCount').textContent = `${$('dComment').value.length} / 1000`;
+  const rating = b.rating || 0;
+  [...$('stars').children].forEach(st => st.classList.toggle('on', +st.dataset.v <= rating));
+  $('rateLabel').textContent = rating ? `${rating}점 · ${RATE_LABELS[rating]}` : '';
 
-  const sp = $('dSpine'); $('dSpineT').innerHTML = spineHTML(b.title);
+  const sp = $('dSpine'), spT = $('dSpineT'); const html = spineHTML(b.title);
+  if (spT._html !== html) { spT._html = html; spT.innerHTML = html; spT._fit = null; }
   sp.className = 'spine-prev ' + st;
   sp.style.backgroundColor = st === 'done' ? b.color : '';
   $('dSpineT').style.color = st === 'done' ? textOn(b.color) : '';
+  fitTitle($('dSpineT'));
   const pill = $('dPill'); pill.className = 'pill ' + st;
   pill.textContent = st === 'done' ? '완독' : st === 'reading' ? (isRunning(slot) ? '지금 읽는 중' : '읽는 중') : '읽을 책';
 
@@ -820,6 +947,7 @@ function tick(){
 }
 
 function renderAll(){
+  syncCases();
   renderShelf(); renderStats(); renderCaseMeta(); renderBanner();
   if (state.openSlot != null) renderDetail(false);
   tick();
@@ -845,14 +973,28 @@ function wire(){
     const el = $(id);
     const save = () => {
       const slot = state.openSlot, b = getBook(slot); if (!b) return;
-      const v = el.value.trim();
+      const v = el.value.replace(/\s+/g, ' ').trim();
       if (required && !v) { el.value = b[key]; toast('제목은 비워둘 수 없어요'); return; }
       if (v !== (b[key] || '')) updateBook(slot, { [key]: v });
     };
     el.addEventListener('change', save);
-    el.addEventListener('keydown', e => { if (e.key === 'Enter') el.blur(); });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+    if (el.tagName === 'TEXTAREA') el.addEventListener('input', () => { if (/\n/.test(el.value)) el.value = el.value.replace(/\s*\n\s*/g, ' '); fitTitleInput(); });
   };
   commitText('dTitle', 'title', true); commitText('dAuthor', 'author', false);
+  $('stars').onclick = e => {
+    const st = e.target.closest('button[data-v]'); if (!st) return;
+    const slot = state.openSlot, b = getBook(slot); if (!b) return;
+    const v = +st.dataset.v; updateBook(slot, { rating: (b.rating || 0) === v ? 0 : v });
+  };
+  $('dComment').addEventListener('input', () => {
+    fitTitleInput(); fitComment(); $('cmtCount').textContent = `${$('dComment').value.length} / 1000`; $('cmtSaved').textContent = '';
+    commentSlot = state.openSlot; clearTimeout(commentTimer);
+    commentTimer = setTimeout(flushComment, 700);
+  });
+  $('dComment').addEventListener('blur', flushComment);
+  window.addEventListener('pagehide', flushComment);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushComment(); });
   $('dStart').addEventListener('change', e => updateBook(state.openSlot, { startDate: e.target.value }));
   $('dEnd').addEventListener('change', e => updateBook(state.openSlot, { endDate: e.target.value }));
 
@@ -885,7 +1027,8 @@ function wire(){
     else if (state.openSlot != null && !$('cfScrim').classList.contains('show')) closeDetail();
   });
   window.addEventListener('hashchange', route);
-  window.addEventListener('resize', () => { const sc = $('scroller'); sc.scrollLeft = state.caseIdx * sc.clientWidth; });
+  let rz; window.addEventListener('resize', () => { const sc = $('scroller'); sc.scrollLeft = state.caseIdx * sc.clientWidth; clearTimeout(rz); rz = setTimeout(fitAllTitles, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fontsReady = true; fitAllTitles(); });
   setInterval(tick, 250);
 }
 
@@ -895,7 +1038,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instal
 window.addEventListener('appinstalled', () => { installEvt = null; $('mInstall').hidden = true; toast('홈 화면에 설치했어요'); });
 function openMenu(){
   const n = Object.keys(state.books).length;
-  $('mInfo').textContent = `책 ${n}권 · 사진 ${Object.values(state.books).reduce((a, b) => a + (b.photos || []).length, 0)}장`;
+  $('mInfo').textContent = `책장 ${state.caseCount}개(${state.caseCount * PER_CASE}칸) · 책 ${n}권 · 사진 ${Object.values(state.books).reduce((a, b) => a + (b.photos || []).length, 0)}장`;
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   $('mIosTip').hidden = standalone || installEvt || !/iphone|ipad|ipod/i.test(navigator.userAgent);
   $('menuScrim').classList.add('show');
@@ -911,7 +1054,7 @@ function wireMenu(){
       toast('백업 파일 만드는 중…');
       const data = await Store.exportBackup();
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-      const name = `200권책장_백업_${todayStr()}.json`;
+      const name = `나의책장_백업_${todayStr()}.json`;
       const file = new File([blob], name, { type: 'application/json' });
       if (navigator.canShare && navigator.canShare({ files: [file] }) && /android|iphone|ipad/i.test(navigator.userAgent)) {
         try { await navigator.share({ files: [file], title: name }); closeMenu(); return; } catch (e) { if (e.name === 'AbortError') return; }
@@ -926,7 +1069,7 @@ function wireMenu(){
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     closeMenu();
     let data; try { data = JSON.parse(await f.text()); } catch (err) { toast('백업 파일을 읽을 수 없어요'); return; }
-    if (!data || data.app !== 'bookshelf200') { toast('200권 책장 백업 파일이 아니에요'); return; }
+    if (!data || data.app !== 'bookshelf200') { toast('책장 백업 파일이 아니에요'); return; }
     const n = Object.keys(data.books || {}).length;
     if (!await confirmBox('백업을 불러올까요?', `지금 기록을 지우고 백업 파일의 책 ${n}권으로 바꿔요. 되돌릴 수 없어요.`, '불러오기')) return;
     try { const k = await Store.importBackup(data); closeDetail(); renderAll(); toast(`책 ${k}권을 불러왔어요`); }
